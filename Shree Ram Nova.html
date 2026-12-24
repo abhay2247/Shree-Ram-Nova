@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shree Ram Nova — Digital Menu Management System</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --primary-soft: #fff7ed;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #ea580c, #f97316);
+      color: #fff;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.3);
+    }
+
+    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand p { font-size: 12px; color: var(--muted); }
+
+    .view-tabs {
+      display: flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .view-tab {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .view-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--success);
+      background: var(--success-bg);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { color: var(--danger); border-color: #fecaca; background: #fff; }
+    .btn-danger:hover { background: var(--danger-bg); }
+    .btn-sm { padding: 5px 8px; font-size: 12px; }
+
+    /* Workspace Layout */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      padding: 16px 20px;
+      max-width: 1550px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .workspace.mode-admin { grid-template-columns: 1fr; }
+    .workspace.mode-admin .customer-panel { display: none; }
+
+    .workspace.mode-customer { grid-template-columns: 1fr; max-width: 800px; }
+    .workspace.mode-customer .admin-panel { display: none; }
+
+    @media (max-width: 980px) {
+      .workspace.mode-split { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-alt);
+      flex-wrap: wrap;
+    }
+
+    .panel-header h2 { font-size: 15px; font-weight: 800; }
+    .panel-body { padding: 16px 18px; overflow-y: auto; max-height: calc(100vh - 140px); }
+
+    /* Analytics Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .stat-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .stat-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .stat-card .value { font-size: 20px; font-weight: 800; margin-top: 2px; }
+
+    /* Card Boxes */
+    .card-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      margin-bottom: 14px;
+    }
+
+    .card-box h3 { font-size: 13px; font-weight: 800; margin-bottom: 10px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.4px; }
+
+    .menu-switcher {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .menu-chip {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .menu-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .cat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .cat-row.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+
+    /* Form */
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    input, select, textarea {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12);
+    }
+
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .toolbar input { flex: 1; min-width: 160px; }
+
+    /* Items */
+    .admin-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+    }
+    .admin-item.sold-out { opacity: 0.65; }
+    .item-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+    .item-thumb {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .item-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .item-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .item-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+
+    .badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; }
+    .badge-veg { background: #dcfce7; color: #15803d; }
+    .badge-nonveg { background: #fee2e2; color: #b91c1c; }
+    .badge-vegan { background: #e0f2fe; color: #0369a1; }
+    .badge-spicy { background: #ffedd5; color: #c2410c; }
+    .badge-sold { background: #fee2e2; color: #dc2626; }
+
+    /* Customer View */
+    .customer-hero {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      padding: 22px 20px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .customer-hero h2 { font-size: 22px; font-weight: 800; }
+    .customer-hero p { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .cat-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-pill.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+    .cust-cat-title {
+      font-size: 16px;
+      font-weight: 800;
+      border-left: 4px solid var(--primary);
+      padding-left: 10px;
+      margin: 18px 0 10px;
+    }
+
+    .cust-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .cust-card.sold-out { opacity: 0.55; background: #f8fafc; }
+    .cust-card-body { flex: 1; }
+    .cust-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .cust-price { font-size: 15px; font-weight: 800; color: var(--primary); white-space: nowrap; }
+    .cust-desc { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+    .empty-state { text-align: center; padding: 30px 14px; color: var(--muted); font-size: 13px; }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: 0.25s;
+      z-index: 999;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-logo">S</div>
+      <div>
+        <h1>Shree Ram Nova</h1>
+        <p>Digital Menu Management System</p>
+      </div>
+    </div>
+
+    <div class="view-tabs">
+      <button class="view-tab active" data-mode="split" onclick="setViewMode('split')">Split View</button>
+      <button class="view-tab" data-mode="admin" onclick="setViewMode('admin')">Manager</button>
+      <button class="view-tab" data-mode="customer" onclick="setViewMode('customer')">Live Customer View</button>
+    </div>
+
+    <div class="header-actions">
+      <span class="sync-badge"><span class="sync-dot"></span> Live Sync</span>
+      <button class="btn btn-sm" onclick="exportJSON()">Export JSON</button>
+      <button class="btn btn-sm btn-danger" onclick="resetDemoData()">Reset Demo</button>
+    </div>
+  </header>
+
+  <main id="workspace" class="workspace mode-split">
+    <!-- ADMIN PANEL -->
+    <section class="panel admin-panel">
+      <div class="panel-header">
+        <h2>Admin Menu Manager</h2>
+        <select id="currencySelect" onchange="changeCurrency(this.value)">
+          <option value="₹">INR (₹)</option>
+          <option value="$">USD ($)</option>
+          <option value="€">EUR (€)</option>
+        </select>
+      </div>
+      <div class="panel-body">
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- Menu Switcher -->
+        <div class="card-box">
+          <h3>Menus</h3>
+          <div class="menu-switcher" id="adminMenuSwitcher"></div>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <input type="text" id="newMenuName" placeholder="Create new menu (e.g. Weekend Specials)" style="flex:1;" />
+            <button class="btn btn-primary btn-sm" onclick="addMenu()">+ New Menu</button>
+          </div>
+        </div>
+
+        <!-- Categories with Reorder -->
+        <div class="card-box">
+          <h3>Categories</h3>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="newCatName" placeholder="Add category (e.g. Starters, Thali)" style="flex:1;" />
+            <button class="btn btn-primary btn-sm" onclick="addCategory()">+ Add</button>
+          </div>
+          <div class="cat-list" id="adminCatList"></div>
+        </div>
+
+        <!-- Item Form -->
+        <div class="card-box">
+          <h3 id="formHeading">Add Menu Item</h3>
+          <form id="itemForm" onsubmit="saveItem(event)">
+            <input type="hidden" id="editItemId" />
+            <div class="form-grid">
+              <label class="field">
+                Item Name *
+                <input type="text" id="itemName" required placeholder="e.g. Paneer Butter Masala" />
+              </label>
+              <label class="field">
+                Category *
+                <select id="itemCategory" required></select>
+              </label>
+              <label class="field">
+                Price *
+                <input type="number" id="itemPrice" required min="0" step="0.01" placeholder="280" />
+              </label>
+              <label class="field">
+                Emoji or Image URL
+                <input type="text" id="itemEmoji" placeholder="🍛 or https://..." />
+              </label>
+              <label class="field">
+                Dietary Tag
+                <select id="itemTag">
+                  <option value="Veg">Veg</option>
+                  <option value="Vegan">Vegan</option>
+                  <option value="Spicy">Spicy</option>
+                  <option value="Non-Veg">Non-Veg</option>
+                </select>
+              </label>
+              <label class="field">
+                Prep Time (mins)
+                <input type="number" id="itemPrep" min="1" value="15" />
+              </label>
+              <label class="field full">
+                Description
+                <textarea id="itemDesc" rows="2" placeholder="Creamy tomato gravy with fresh paneer..."></textarea>
+              </label>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <button type="submit" class="btn btn-primary" id="saveBtn">Add Item</button>
+              <button type="button" class="btn" id="cancelEditBtn" style="display:none;" onclick="resetForm()">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="toolbar">
+          <input type="text" id="adminSearch" placeholder="Search items..." oninput="renderAdminList()" />
+          <select id="adminStatusFilter" onchange="renderAdminList()">
+            <option value="all">All Status</option>
+            <option value="available">Available</option>
+            <option value="sold">Sold Out</option>
+          </select>
+        </div>
+
+        <div id="adminItemList"></div>
+      </div>
+    </section>
+
+    <!-- LIVE CUSTOMER VIEW -->
+    <section class="panel customer-panel">
+      <div class="panel-header">
+        <h2>Live Customer View</h2>
+        <select id="custMenuSelect" onchange="switchActiveMenu(this.value)"></select>
+      </div>
+      <div class="panel-body">
+        <div class="customer-hero">
+          <h2>Shree Ram Nova</h2>
+          <p id="custHeroSubtitle">Freshly prepared • Live Digital Menu</p>
+        </div>
+
+        <div class="toolbar">
+          <input type="text" id="custSearch" placeholder="Search dishes..." oninput="renderCustomerView()" />
+          <select id="custTagFilter" onchange="renderCustomerView()">
+            <option value="all">All Dietary</option>
+            <option value="Veg">Veg</option>
+            <option value="Vegan">Vegan</option>
+            <option value="Spicy">Spicy</option>
+            <option value="Non-Veg">Non-Veg</option>
+          </select>
+        </div>
+
+        <div class="cat-pills" id="custCatPills"></div>
+        <div id="customerMenuList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "shree_ram_nova_full_v1";
+    const channel = ("BroadcastChannel" in window)
+      ? new BroadcastChannel("shree_ram_nova_full_sync")
+      : null;
+
+    const DEFAULT_DATA = {
+      currency: "₹",
+      activeMenuId: "menu-main",
+      menus: [
+        {
+          id: "menu-main",
+          name: "Main Menu",
+          categories: ["Starters", "Main Course", "Breads", "Beverages", "Desserts"],
+          items: [
+            { id: "1", name: "Paneer Tikka", category: "Starters", price: 220, emoji: "🍢", tag: "Veg", prep: 15, desc: "Char-grilled cottage cheese marinated in spiced yogurt.", available: true },
+            { id: "2", name: "Paneer Butter Masala", category: "Main Course", price: 280, emoji: "🍛", tag: "Veg", prep: 20, desc: "Rich creamy tomato gravy with soft paneer cubes.", available: true },
+            { id: "3", name: "Veg Biryani", category: "Main Course", price: 240, emoji: "🍚", tag: "Spicy", prep: 25, desc: "Aromatic basmati rice layered with fresh vegetables and spices.", available: true },
+            { id: "4", name: "Butter Naan", category: "Breads", price: 55, emoji: "🫓", tag: "Veg", prep: 8, desc: "Soft tandoor flatbread brushed with butter.", available: true },
+            { id: "5", name: "Masala Chai", category: "Beverages", price: 45, emoji: "☕", tag: "Veg", prep: 5, desc: "Spiced Indian tea with ginger and cardamom.", available: true },
+            { id: "6", name: "Gulab Jamun", category: "Desserts", price: 110, emoji: "🍮", tag: "Veg", prep: 5, desc: "Warm milk dumplings soaked in rose sugar syrup.", available: true }
+          ]
+        },
+        {
+          id: "menu-special",
+          name: "Weekend Specials",
+          categories: ["Special Thali", "Chef Picks"],
+          items: [
+            { id: "s1", name: "Shree Ram Nova Royal Thali", category: "Special Thali", price: 399, emoji: "🍱", tag: "Veg", prep: 25, desc: "Dal makhani, paneer butter masala, mix veg, raita, 2 butter naan, jeera rice & sweet.", available: true },
+            { id: "s2", name: "Crispy Corn Chilli", category: "Chef Picks", price: 190, emoji: "🌽", tag: "Spicy", prep: 12, desc: "Golden fried sweet corn tossed in garlic-chilli sauce.", available: true }
+          ]
+        }
+      ]
+    };
+
+    let state = loadState();
+    let selectedAdminCat = "All";
+    let selectedCustCat = "All";
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.menus) && parsed.menus.length) return parsed;
+        }
+      } catch (e) { console.error(e); }
+      return structuredClone(DEFAULT_DATA);
+    }
+
+    function getActiveMenu() {
+      return state.menus.find(m => m.id === state.activeMenuId) || state.menus[0];
+    }
+
+    function saveState(msg) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (channel) channel.postMessage({ type: "SYNC", payload: state });
+      renderAll();
+      if (msg) showToast(msg);
+    }
+
+    if (channel) {
+      channel.onmessage = (e) => {
+        if (e.data && e.data.type === "SYNC") {
+          state = e.data.payload;
+          renderAll();
+          showToast("Live menu synced");
+        }
+      };
+    }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        state = JSON.parse(e.newValue);
+        renderAll();
+      }
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function setViewMode(mode) {
+      document.getElementById("workspace").className = "workspace mode-" + mode;
+      document.querySelectorAll(".view-tab").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+      renderAll();
+    }
+
+    function changeCurrency(c) { state.currency = c; saveState("Currency updated"); }
+
+    function switchActiveMenu(menuId) {
+      state.activeMenuId = menuId;
+      selectedAdminCat = "All";
+      selectedCustCat = "All";
+      resetForm();
+      saveState("Switched menu");
+    }
+
+    function addMenu() {
+      const input = document.getElementById("newMenuName");
+      const name = input.value.trim();
+      if (!name) return;
+      const newMenu = { id: "menu-" + Date.now(), name, categories: ["General"], items: [] };
+      state.menus.push(newMenu);
+      state.activeMenuId = newMenu.id;
+      selectedAdminCat = "All";
+      selectedCustCat = "All";
+      input.value = "";
+      saveState("Created menu: " + name);
+    }
+
+    function deleteMenu(id) {
+      if (state.menus.length <= 1) return showToast("At least 1 menu is required");
+      if (!confirm("Delete this entire menu?")) return;
+      state.menus = state.menus.filter(m => m.id !== id);
+      if (state.activeMenuId === id) state.activeMenuId = state.menus[0].id;
+      saveState("Menu deleted");
+    }
+
+    function addCategory() {
+      const input = document.getElementById("newCatName");
+      const name = input.value.trim();
+      const menu = getActiveMenu();
+      if (!name) return;
+      if (menu.categories.some(c => c.toLowerCase() === name.toLowerCase())) return showToast("Category exists");
+      menu.categories.push(name);
+      input.value = "";
+      saveState("Category added: " + name);
+    }
+
+    function moveCategory(idx, dir) {
+      const cats = getActiveMenu().categories;
+      const target = idx + dir;
+      if (target < 0 || target >= cats.length) return;
+      [cats[idx], cats[target]] = [cats[target], cats[idx]];
+      saveState("Category reordered");
+    }
+
+    function deleteCategory(cat) {
+      const menu = getActiveMenu();
+      if (!confirm(`Delete "${cat}" and its items?`)) return;
+      menu.categories = menu.categories.filter(c => c !== cat);
+      menu.items = menu.items.filter(i => i.category !== cat);
+      if (selectedAdminCat === cat) selectedAdminCat = "All";
+      if (selectedCustCat === cat) selectedCustCat = "All";
+      saveState("Category deleted");
+    }
+
+    function saveItem(e) {
+      e.preventDefault();
+      const menu = getActiveMenu();
+      const id = document.getElementById("editItemId").value;
+      const data = {
+        id: id || String(Date.now()),
+        name: document.getElementById("itemName").value.trim(),
+        category: document.getElementById("itemCategory").value,
+        price: parseFloat(document.getElementById("itemPrice").value) || 0,
+        emoji: document.getElementById("itemEmoji").value.trim() || "🍽️",
+        tag: document.getElementById("itemTag").value,
+        prep: parseInt(document.getElementById("itemPrep").value, 10) || 15,
+        desc: document.getElementById("itemDesc").value.trim(),
+        available: true
+      };
+      if (id) {
+        const idx = menu.items.findIndex(i => i.id === id);
+        if (idx !== -1) { data.available = menu.items[idx].available; menu.items[idx] = data; }
+        resetForm();
+        saveState("Updated: " + data.name);
+      } else {
+        menu.items.unshift(data);
+        resetForm();
+        saveState("Added: " + data.name);
+      }
+    }
+
+    function editItem(id) {
+      const item = getActiveMenu().items.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById("editItemId").value = item.id;
+      document.getElementById("itemName").value = item.name;
+      document.getElementById("itemCategory").value = item.category;
+      document.getElementById("itemPrice").value = item.price;
+      document.getElementById("itemEmoji").value = item.emoji;
+      document.getElementById("itemTag").value = item.tag;
+      document.getElementById("itemPrep").value = item.prep;
+      document.getElementById("itemDesc").value = item.desc;
+      document.getElementById("formHeading").textContent = "Edit Menu Item";
+      document.getElementById("saveBtn").textContent = "Save Changes";
+      document.getElementById("cancelEditBtn").style.display = "inline-flex";
+      document.getElementById("itemName").focus();
+    }
+
+    function resetForm() {
+      document.getElementById("itemForm").reset();
+      document.getElementById("editItemId").value = "";
+      document.getElementById("formHeading").textContent = "Add Menu Item";
+      document.getElementById("saveBtn").textContent = "Add Item";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
+    function toggleAvailability(id) {
+      const item = getActiveMenu().items.find(i => i.id === id);
+      if (!item) return;
+      item.available = !item.available;
+      saveState(`${item.name}: ${item.available ? "Available" : "Sold Out"}`);
+    }
+
+    function duplicateItem(id) {
+      const menu = getActiveMenu();
+      const item = menu.items.find(i => i.id === id);
+      if (!item) return;
+      menu.items.unshift({ ...item, id: String(Date.now()), name: item.name + " (Copy)" });
+      saveState("Item duplicated");
+    }
+
+    function deleteItem(id) {
+      const menu = getActiveMenu();
+      const item = menu.items.find(i => i.id === id);
+      if (!item || !confirm(`Delete "${item.name}"?`)) return;
+      menu.items = menu.items.filter(i => i.id !== id);
+      saveState("Deleted: " + item.name);
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "shree-ram-nova-menus.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported JSON");
+    }
+
+    function resetDemoData() {
+      if (!confirm("Reset all menus to Shree Ram Nova demo data?")) return;
+      state = structuredClone(DEFAULT_DATA);
+      selectedAdminCat = "All";
+      selectedCustCat = "All";
+      resetForm();
+      saveState("Demo data reset");
+    }
+
+    function thumbHTML(val) {
+      if (val && (val.startsWith("http://") || val.startsWith("https://"))) {
+        return `<img src="${val}" alt="dish" onerror="this.parentElement.textContent='🍽️'" />`;
+      }
+      return val || "🍽️";
+    }
+
+    function badgeClass(tag) {
+      if (tag === "Non-Veg") return "badge-nonveg";
+      if (tag === "Vegan") return "badge-vegan";
+      if (tag === "Spicy") return "badge-spicy";
+      return "badge-veg";
+    }
+
+    function renderAll() {
+      const menu = getActiveMenu();
+      document.getElementById("currencySelect").value = state.currency;
+
+      // Stats
+      const total = menu.items.length;
+      const avail = menu.items.filter(i => i.available).length;
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat-card"><div class="label">Items</div><div class="value">${total}</div></div>
+        <div class="stat-card"><div class="label">Available</div><div class="value" style="color:var(--success)">${avail}</div></div>
+        <div class="stat-card"><div class="label">Sold Out</div><div class="value" style="color:var(--danger)">${total - avail}</div></div>
+        <div class="stat-card"><div class="label">Categories</div><div class="value">${menu.categories.length}</div></div>
+      `;
+
+      // Menu Switcher
+      document.getElementById("adminMenuSwitcher").innerHTML = state.menus.map(m => `
+        <span class="menu-chip ${m.id === menu.id ? 'active' : ''}" onclick="switchActiveMenu('${m.id}')">
+          ${m.name}
+          ${state.menus.length > 1 ? `<span onclick="event.stopPropagation(); deleteMenu('${m.id}')" style="opacity:0.7;">×</span>` : ''}
+        </span>
+      `).join("");
+
+      document.getElementById("custMenuSelect").innerHTML = state.menus.map(m => `
+        <option value="${m.id}" ${m.id === menu.id ? 'selected' : ''}>${m.name}</option>
+      `).join("");
+      document.getElementById("custHeroSubtitle").textContent = `${menu.name} • Live Digital Menu`;
+
+      // Categories Select & List
+      const catSel = document.getElementById("itemCategory");
+      const oldCat = catSel.value;
+      catSel.innerHTML = menu.categories.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (menu.categories.includes(oldCat)) catSel.value = oldCat;
+
+      document.getElementById("adminCatList").innerHTML = `
+        <div class="cat-row ${selectedAdminCat === 'All' ? 'active' : ''}" onclick="selectedAdminCat='All'; renderAll();" style="cursor:pointer;">
+          <span>All Categories (${menu.items.length})</span>
+        </div>
+        ${menu.categories.map((c, idx) => `
+          <div class="cat-row ${selectedAdminCat === c ? 'active' : ''}">
+            <span style="cursor:pointer; flex:1;" onclick="selectedAdminCat='${c.replace(/'/g, "\\'")}'; renderAll();">${c}</span>
+            <div style="display:flex; gap:4px;">
+              <button class="btn btn-sm" onclick="moveCategory(${idx}, -1)" title="Move Up">↑</button>
+              <button class="btn btn-sm" onclick="moveCategory(${idx}, 1)" title="Move Down">↓</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteCategory('${c.replace(/'/g, "\\'")}')">×</button>
+            </div>
+          </div>
+        `).join("")}
+      `;
+
+      document.getElementById("custCatPills").innerHTML = `
+        <span class="cat-pill ${selectedCustCat === 'All' ? 'active' : ''}" onclick="selectedCustCat='All'; renderCustomerView();">All</span>
+        ${menu.categories.map(c => `
+          <span class="cat-pill ${selectedCustCat === c ? 'active' : ''}" onclick="selectedCustCat='${c.replace(/'/g, "\\'")}'; renderCustomerView();">${c}</span>
+        `).join("")}
+      `;
+
+      renderAdminList();
+      renderCustomerView();
+    }
+
+    function renderAdminList() {
+      const menu = getActiveMenu();
+      const q = document.getElementById("adminSearch").value.trim().toLowerCase();
+      const st = document.getElementById("adminStatusFilter").value;
+      const items = menu.items.filter(i => {
+        if (selectedAdminCat !== "All" && i.category !== selectedAdminCat) return false;
+        if (st === "available" && !i.available) return false;
+        if (st === "sold" && i.available) return false;
+        if (q && !i.name.toLowerCase().includes(q) && !i.desc.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const el = document.getElementById("adminItemList");
+      if (!items.length) { el.innerHTML = `<div class="empty-state">No items found.</div>`; return; }
+      el.innerHTML = items.map(i => `
+        <div class="admin-item ${i.available ? '' : 'sold-out'}">
+          <div class="item-left">
+            <div class="item-thumb">${thumbHTML(i.emoji)}</div>
+            <div>
+              <div class="item-title">
+                ${i.name}
+                <span class="badge ${badgeClass(i.tag)}">${i.tag}</span>
+                ${!i.available ? '<span class="badge badge-sold">Sold Out</span>' : ''}
+              </div>
+              <div class="item-meta">${i.category} • <strong>${state.currency}${i.price}</strong> • ${i.prep} min</div>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-sm" onclick="toggleAvailability('${i.id}')">${i.available ? 'Sold Out' : 'Available'}</button>
+            <button class="btn btn-sm" onclick="editItem('${i.id}')">Edit</button>
+            <button class="btn btn-sm" onclick="duplicateItem('${i.id}')">Copy</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteItem('${i.id}')">Del</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderCustomerView() {
+      const menu = getActiveMenu();
+      const q = document.getElementById("custSearch").value.trim().toLowerCase();
+      const tag = document.getElementById("custTagFilter").value;
+      const cats = selectedCustCat === "All" ? menu.categories : menu.categories.filter(c => c === selectedCustCat);
+      let html = "";
+      cats.forEach(cat => {
+        const items = menu.items.filter(i => {
+          if (i.category !== cat) return false;
+          if (tag !== "all" && i.tag !== tag) return false;
+          if (q && !i.name.toLowerCase().includes(q) && !i.desc.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        if (!items.length) return;
+        html += `<div class="cust-cat-title">${cat}</div>` + items.map(i => `
+          <div class="cust-card ${i.available ? '' : 'sold-out'}">
+            <div class="item-thumb">${thumbHTML(i.emoji)}</div>
+            <div class="cust-card-body">
+              <div class="cust-card-top">
+                <div class="item-title">
+                  ${i.name}
+                  <span class="badge ${badgeClass(i.tag)}">${i.tag}</span>
+                  ${!i.available ? '<span class="badge badge-sold">Sold Out</span>' : ''}
+                </div>
+                <div class="cust-price">${state.currency}${i.price}</div>
+              </div>
+              <div class="cust-desc">${i.desc || 'Freshly prepared to order.'} • ⏱ ${i.prep} min</div>
+            </div>
+          </div>
+        `).join("");
+      });
+      document.getElementById("customerMenuList").innerHTML = html || `<div class="empty-state">No dishes found.</div>`;
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
